@@ -33,11 +33,15 @@ snet() {
     local DEFAULT_PROXY="http://127.0.0.1:7890"
     local TARGET_PROXY="${CUSTOM_PROXY:-$DEFAULT_PROXY}"
     
-    (
-        export http_proxy="$TARGET_PROXY"
-        export https_proxy="$TARGET_PROXY"
-        export ftp_proxy="$TARGET_PROXY"
-        export all_proxy="$TARGET_PROXY"
+    # 判断是否执行 git 命令，如果是则注入代理配置
+    if [ "$1" = "git" ]; then
+        git -c http.proxy="$TARGET_PROXY" -c https.proxy="$TARGET_PROXY" "${@:2}"
+    else
+        # 其他命令继续使用环境变量方式
+        http_proxy="$TARGET_PROXY" \
+        https_proxy="$TARGET_PROXY" \
+        ftp_proxy="$TARGET_PROXY" \
+        all_proxy="$TARGET_PROXY" \
         "$@"
-    )
+    fi
 }
