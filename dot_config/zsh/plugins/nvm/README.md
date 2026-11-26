@@ -1,6 +1,6 @@
 # NVM 插件
 
-插件默认延迟加载 NVM，并自动扫描各 Node 版本的 `bin` 目录。直接执行 `node`、`npm`、`codex` 等已安装命令即可，首次调用会加载 NVM。
+插件默认延迟加载 `nvm.sh` 本体，但在启动时会直接按 `$NVM_DIR/alias/default` 解析当前默认 Node 版本，并将其 `bin` 目录前置注入 `PATH`（若未配置 `default` 别名，则回退扫描各版本 `bin` 目录注册懒加载代理）。因此当前终端及各类非交互子进程可直接调用 `node`、`npm`、`codex` 等默认版本下的命令，仅在执行 `nvm` 或触发 `.nvmrc` 切换时才真正加载 `nvm.sh`。
 
 进入包含 `.nvmrc` 的项目时会自动切换 Node 版本；版本未安装时执行：
 

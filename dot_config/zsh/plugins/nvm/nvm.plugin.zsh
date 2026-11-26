@@ -57,20 +57,88 @@ function _dotfiles_nvm_lazy_call() {
   "$command_name" "$@"
 }
 
-# nvm 是 Shell 函数，必须显式注册；其余命令从 NVM 各版本的 bin 自动发现。
+# 在延迟加载模式下直接解析 default 别名并前置注入对应的 bin 目录，
+# 确保当前 Shell 与非交互子进程无需先触发 nvm.sh 即可使用默认 Node 及其全局工具。
+function _dotfiles_nvm_use_default_bin() {
+  setopt local_options numeric_glob_sort
+
+  local target="default"
+  local alias_file raw_line next_target
+  local -a seen_aliases candidate_dirs
+
+  # 按 NVM 别名链规则逐层解析（例如 default -> lts/* -> lts/jod -> 22）。
+  while true; do
+    alias_file="$NVM_DIR/alias/$target"
+    [[ -f "$alias_file" && -r "$alias_file" ]] || break
+
+    seen_aliases+=("$target")
+    next_target=""
+    while IFS= read -r raw_line || [[ -n "$raw_line" ]]; do
+      raw_line="${raw_line%%\#*}"
+      raw_line="${raw_line//[[:space:]]/}"
+      if [[ -n "$raw_line" ]]; then
+        next_target="$raw_line"
+        break
+      fi
+    done < "$alias_file"
+
+    [[ -n "$next_target" ]] || break
+    (( ${seen_aliases[(Ie)$next_target]} )) && return 1
+    target="$next_target"
+  done
+
+  [[ "$target" == "default" ]] && return 1
+  [[ "$target" == "system" ]] && return 0
+
+  if [[ "$target" == "node" || "$target" == "stable" ]]; then
+    candidate_dirs=(
+      "$NVM_DIR"/versions/node/v[0-9]*(N-/On)
+      "$NVM_DIR"/v[0-9]*(N-/On)
+    )
+  else
+    local version_prefix="${target#v}"
+    version_prefix="${version_prefix%.}"
+    [[ "$version_prefix" == [0-9]* ]] || return 1
+
+    candidate_dirs=(
+      "$NVM_DIR"/versions/node/v"${version_prefix}"(N-/On)
+      "$NVM_DIR"/versions/node/v"${version_prefix}".*(N-/On)
+      "$NVM_DIR"/v"${version_prefix}"(N-/On)
+      "$NVM_DIR"/v"${version_prefix}".*(N-/On)
+    )
+  fi
+
+  local version_dir
+  for version_dir in "${candidate_dirs[@]}"; do
+    if [[ -x "$version_dir/bin/node" ]]; then
+      path=("$version_dir/bin" $path)
+      export NVM_BIN="$version_dir/bin"
+      [[ -d "$version_dir/include/node" ]] && export NVM_INC="$version_dir/include/node"
+      rehash
+      return 0
+    fi
+  done
+
+  return 1
+}
+
+# nvm 是 Shell 函数，必须显式注册；若默认版本未能静态解析，则回退扫描各版本 bin 生成懒加载代理。
 function _dotfiles_nvm_setup_lazy() {
+  local -i default_bin_loaded="${1:-0}"
   local -aU commands_to_wrap
   local binary_path command_name function_body
 
   commands_to_wrap=(nvm "${ZSH_NVM_LAZY_EXTRA_COMMANDS[@]}")
-  for binary_path in "$NVM_DIR"/v[0-9]*/bin/*(N) "$NVM_DIR"/versions/*/*/bin/*(N); do
-    [[ -x "$binary_path" && ! -d "$binary_path" ]] || continue
-    command_name="${binary_path:t}"
+  if (( ! default_bin_loaded )); then
+    for binary_path in "$NVM_DIR"/v[0-9]*/bin/*(N) "$NVM_DIR"/versions/*/*/bin/*(N); do
+      [[ -x "$binary_path" && ! -d "$binary_path" ]] || continue
+      command_name="${binary_path:t}"
 
-    # 尊重用户定义的别名和函数；外部同名命令由 NVM 代理优先接管。
-    (( $+aliases[$command_name] || $+functions[$command_name] )) && continue
-    commands_to_wrap+=("$command_name")
-  done
+      # 尊重用户定义的别名和函数；外部同名命令由 NVM 代理优先接管。
+      (( $+aliases[$command_name] || $+functions[$command_name] )) && continue
+      commands_to_wrap+=("$command_name")
+    done
+  fi
 
   for command_name in "${commands_to_wrap[@]}"; do
     [[ -n "$command_name" ]] || continue
@@ -83,11 +151,15 @@ function _dotfiles_nvm_setup_lazy() {
 }
 
 if [[ "$ZSH_NVM_LAZY" == true ]]; then
-  _dotfiles_nvm_setup_lazy
-  unfunction _dotfiles_nvm_setup_lazy
+  if _dotfiles_nvm_use_default_bin; then
+    _dotfiles_nvm_setup_lazy 1
+  else
+    _dotfiles_nvm_setup_lazy 0
+  fi
 else
   _dotfiles_nvm_load
 fi
+unfunction _dotfiles_nvm_use_default_bin _dotfiles_nvm_setup_lazy
 
 # 查找当前目录或父目录的 .nvmrc，用于进入项目时自动切换版本。
 function _dotfiles_nvm_find_nvmrc() {
