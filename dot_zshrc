@@ -28,6 +28,7 @@ typeset -ga ZSH_PLUGINS=(
   venv
   rust
   nvm
+  agy
   clipboard
   pdf2zh
   fzf
