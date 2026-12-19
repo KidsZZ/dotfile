@@ -1,4 +1,4 @@
-# Cargo/Rustup 的 PATH 由 local-before.zsh 负责，插件只提供版本匹配的补全。
+# Cargo/Rustup 的 PATH 由 profile/20-path.zsh 负责，插件只提供版本匹配的补全。
 (( $+commands[cargo] && $+commands[rustup] )) || return 0
 
 function _dotfiles_refresh_rustup_completion() {

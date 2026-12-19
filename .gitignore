@@ -3,6 +3,7 @@
 # ==============================================================================
 
 # 包含 API Key、代理和机器专属覆盖，禁止发布到公开仓库。
+/dot_config/zsh/local-profile.zsh
 /dot_config/zsh/local-after.zsh
 /dot_hammerspoon/local.lua
 

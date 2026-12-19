@@ -1,34 +1,40 @@
 # 仅在交互式 Shell 中加载配置，避免脚本调用 Zsh 时产生副作用。
 [[ -o interactive ]] || return
 
-# P10k 缓存的提示符；必须置顶
+# 适配非登录交互式 Shell（如 Linux 桌面终端、IDE 集成终端或未经过 login 的子 Shell）：
+# 若当前环境尚未经过 ~/.zprofile 初始化，先补齐 PATH 与基础工具链环境；
+# 若已由父级登录 Shell 初始化过（例如激活 .venv 后再起子 Shell），则不重复重排 PATH。
+if [[ -z "${_DOTFILES_ZPROFILE_LOADED-}" && -r "${ZDOTDIR:-$HOME}/.zprofile" ]]; then
+  source "${ZDOTDIR:-$HOME}/.zprofile"
+fi
+
+# P10k 缓存的提示符；必须尽量靠前
 if [[ -r "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh" ]]; then
   source "${XDG_CACHE_HOME:-$HOME/.cache}/p10k-instant-prompt-${(%):-%n}.zsh"
 fi
 
 # ==============================================================================
-# Zsh 配置入口
+# Zsh 交互式配置入口
 # ==============================================================================
+# 入口文件只负责声明启用项和编排加载顺序；PATH、Homebrew、NVM 默认版本与
+# EDITOR 等通用环境已由 ~/.zshenv 和 ~/.zprofile 完成初始化。
 
-# 入口文件只负责声明启用项和编排加载顺序，具体功能全部放在独立模块中。
-typeset -g ZSH_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/zsh"
-typeset -g ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+typeset -g ZSH_CONFIG_HOME="${ZSH_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}"
+typeset -g ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/zsh}"
 typeset -g ZSH_THEME="powerlevel10k"
-typeset -U path PATH fpath
+typeset -U path PATH fpath FPATH
 typeset -ga ZSH_PLUGINS=(
-  # brew会安装软件，先加入从而使后面的指令能扫到brew安装的软件
-  brew
   kitty
   compat
   git
   ufw
-  editor
   eza
   uv
   venv
   rust
   nvm
   agy
+  snet
   clipboard
   pdf2zh
   fzf
@@ -38,7 +44,7 @@ typeset -ga ZSH_PLUGINS=(
   syntax-highlighting
 )
 
-# 插件路径和启动选项必须在插件加载前声明；本机差异可在这里覆盖默认值。
+# 交互式插件的启动选项（如 ZSH_NVM_LAZY、zstyle）必须在插件加载前声明。
 [[ -r "$ZSH_CONFIG_HOME/local-before.zsh" ]] && source "$ZSH_CONFIG_HOME/local-before.zsh"
 
 typeset -g ZSH_COMPLETION_DIR="${ZSH_COMPLETION_DIR:-$ZSH_CACHE_DIR/completions}"
@@ -48,7 +54,7 @@ typeset -g ZSH_COMPLETION_DIR="${ZSH_COMPLETION_DIR:-$ZSH_CACHE_DIR/completions}
 # 动态生成的补全文件不进入 Git，而是统一保存在可重建的缓存目录。
 fpath=("$ZSH_COMPLETION_DIR" $fpath)
 
-# 先把插件目录加入 fpath，确保核心补全模块能发现插件未来提供的补全函数。
+# 先把插件目录加入 fpath，确保核心补全模块能发现插件提供的补全函数。
 for _dotfiles_plugin in "${ZSH_PLUGINS[@]}"; do
   _dotfiles_plugin_dir="$ZSH_CONFIG_HOME/plugins/$_dotfiles_plugin"
   if [[ -d "$_dotfiles_plugin_dir" ]]; then
@@ -58,7 +64,7 @@ for _dotfiles_plugin in "${ZSH_PLUGINS[@]}"; do
   fi
 done
 
-# lib 使用数字前缀确定加载顺序，新增核心能力时无需修改入口文件。
+# lib 使用数字前缀确定加载顺序，仅包含交互式核心行为。
 for _dotfiles_module in "$ZSH_CONFIG_HOME"/lib/*.zsh(N); do
   source "$_dotfiles_module"
 done
@@ -77,7 +83,7 @@ else
   print -u2 -- "[dotfiles] 未找到 Zsh 主题：$ZSH_THEME"
 fi
 
-# 本机秘密、代理和最终覆盖统一写在 local-after.zsh；该文件由 .gitignore 排除。
+# 本机秘密、代理和交互式最终覆盖统一写在 local-after.zsh；该文件由 .gitignore 排除。
 [[ -r "$ZSH_CONFIG_HOME/local-after.zsh" ]] && source "$ZSH_CONFIG_HOME/local-after.zsh"
 
 # 清理仅供加载器使用的临时变量，避免污染后续交互环境。

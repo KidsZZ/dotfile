@@ -1,4 +1,4 @@
-# eza 不存在时保留 lib/60-aliases.zsh 提供的系统 ls 别名。
+# eza 不存在时保留 lib/50-aliases.zsh 提供的系统 ls 别名。
 (( $+commands[eza] )) || return 0
 
 # 插件直接提供个人配置的默认值，同时允许预先声明同名 zstyle 进行覆盖。

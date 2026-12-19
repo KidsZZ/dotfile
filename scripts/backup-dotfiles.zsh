@@ -25,6 +25,8 @@ typeset -r checksum_file="${backup_file}.sha256"
 # 这些路径覆盖仓库直接管理的配置，以及 exact=true 的 external 目录。
 typeset -ar managed_targets=(
     .tmux.conf
+    .zshenv
+    .zprofile
     .zshrc
     .p10k.zsh
     .config/kitty

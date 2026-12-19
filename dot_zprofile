@@ -1,0 +1,30 @@
+# ==============================================================================
+# Zsh 登录环境与 PATH 入口（登录交互 / 非交互 zsh -lc 均会加载）
+# ==============================================================================
+# 在 macOS /etc/zprofile（path_helper）之后执行，负责建立确定的 PATH 优先级、
+# Homebrew、工具链与默认编辑器环境。
+# 注意：这里故意不做“已加载则跳过”的早退，因为 macOS 下嵌套登录 Shell（如 tmux）
+# 会再次触发 /etc/zprofile 中的 path_helper 打乱 PATH 顺序；由下方模块保证幂等重排。
+
+# 兜底确保核心目录变量存在（例如手动在未读 ~/.zshenv 的环境中 source 本文件）。
+typeset -g ZSH_CONFIG_HOME="${ZSH_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/zsh}"
+
+# 在前置拼接前声明去重，确保重复目录保留最靠前（优先级最高）的位置。
+typeset -U path PATH fpath FPATH
+typeset -TU INFOPATH infopath
+
+# profile 使用数字前缀确定加载顺序：先 Homebrew，再用户与工具链 PATH、NVM、编辑器与 OrbStack。
+for _dotfiles_profile_module in "$ZSH_CONFIG_HOME"/profile/*.zsh(N); do
+  source "$_dotfiles_profile_module"
+done
+
+# 本机专属的非交互环境与 PATH 覆盖（如特定机器的 CUDA 或 SDK）；由 .gitignore 排除。
+[[ -r "$ZSH_CONFIG_HOME/local-profile.zsh" ]] && source "$ZSH_CONFIG_HOME/local-profile.zsh"
+
+# 刷新命令哈希表，避免复用 PATH 重排前缓存的旧路径（例如系统 /usr/bin/rsync）。
+rehash
+
+# 标记当前环境已经过 ~/.zprofile 初始化，供非登录交互式 Shell（~/.zshrc）判断是否兜底加载。
+export _DOTFILES_ZPROFILE_LOADED=1
+
+unset _dotfiles_profile_module

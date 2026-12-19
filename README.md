@@ -40,21 +40,23 @@ ls -lt ~/.local/state/dotfiles-backups/
 ```
 ## zsh
 
-Zsh 采用自行维护的模块化框架，参考 Oh My Zsh实现。
+Zsh 采用自行维护的三层模块化框架（兼容 macOS 与 Linux）：
 
-架构：
+1. **基础环境层**（`dot_zshenv` → `~/.zshenv`）：所有 Zsh 实例都会读取；仅放不涉及 PATH 顺序的纯环境变量（`XDG_*`、`CARGO_HOME`、`ZSH_CONFIG_HOME`、`ZSH_CACHE_DIR`），不调用外部命令。
+2. **通用登录与 PATH 层**（`dot_zprofile` → `~/.zprofile`）：在 macOS `/etc/zprofile`（`path_helper`）之后执行，登录交互终端、`tmux`、SSH 与非交互 `zsh -lc` 全部生效；加载 `~/.config/zsh/profile/*.zsh` 负责 Homebrew、用户与交叉工具链 PATH、NVM 默认 Node `bin`、`EDITOR`/`VISUAL` 与 OrbStack 的确定性初始化。
+3. **交互式终端专用层**（`dot_zshrc` → `~/.zshrc`）：仅交互式 Shell 加载（若遇未经过 `~/.zprofile` 的非登录交互终端会自动兜底加载一次 `~/.zprofile`），编排主题与插件开关。
 
-`.zshrc` 作为顶层配置文件，配置主题以及插件开关
+`.config/zsh` 存放具体模块：
 
-`.config/zsh` 存放具体配置信息。其中：
+- `profile/`：通用环境与 PATH 模块（由 `~/.zprofile` 按数字前缀顺序加载）
+- `lib/`：交互式核心配置（历史、选项、补全、快捷键、基础别名）
+- `plugins/`：按需启用的交互式插件（补全、别名、工具包装函数）
+- `themes/`：终端主题，其中 `powerlevel10k` 为引擎适配器
+- `local-profile.zsh`（可选，`.gitignore` 排除）：本机专属的非交互环境与 PATH 覆盖（参考 `local-profile.example.zsh`）
+- `local-before.zsh`：交互式插件加载前的公开选项覆盖（如 `ZSH_NVM_LAZY`、`zstyle`）
+- `local-after.zsh`（可选，`.gitignore` 排除）：本机私密信息（如 API Key）与最终覆盖（参考 `local-after.example.zsh`）
 
-- `lib`存放程序无关的普适配置文件，修改 zsh 默认行为
-- `plugins`存放各个程序的插件，用于自动补全以及默认配置
-- `themes`存放终端主题，其中powerlevel10k为引擎适配器
-- `local-before` 中存本地程序path信息(需要根据**电脑实际情况**进行修改)
-- `local-after`中存敏感信息，比如api-key，不加入github跟踪
-
-`dot_p10k.zsh`存放p10k配置文件，并手动关闭右侧显示
+`dot_p10k.zsh` 存放 p10k 配置文件，并手动关闭右侧显示。
 
 > Powerlevel10k、zsh-autosuggestions 和 zsh-syntax-highlighting 由 `.chezmoiexternal.toml` 固定版本并安装。
 

@@ -38,6 +38,8 @@ typeset -r backup_name="${backup_file:t}"
 
 typeset -ar managed_targets=(
     .tmux.conf
+    .zshenv
+    .zprofile
     .zshrc
     .p10k.zsh
     .config/kitty
@@ -88,6 +90,8 @@ while IFS= read -r archive_entry; do
 
     case "$normalized_entry" in
         .tmux.conf | \
+        .zshenv | \
+        .zprofile | \
         .zshrc | \
         .p10k.zsh | \
         .config/kitty | \

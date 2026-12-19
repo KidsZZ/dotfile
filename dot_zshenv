@@ -1,0 +1,16 @@
+# ==============================================================================
+# Zsh 全局基础环境（所有 Zsh 实例都会读取）
+# ==============================================================================
+# 仅放不依赖也不影响 PATH 顺序的纯环境变量，不调用任何外部命令。
+# macOS 的 /etc/zprofile 会在 ~/.zshenv 之后运行 path_helper 重排 PATH，
+# 因此 Homebrew、工具链与 PATH 顺序统一放在 ~/.zprofile 中处理。
+
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+
+export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
+
+typeset -g ZSH_CONFIG_HOME="$XDG_CONFIG_HOME/zsh"
+typeset -g ZSH_CACHE_DIR="$XDG_CACHE_HOME/zsh"
