@@ -1,0 +1,10 @@
+{{- if eq .chezmoi.os "darwin" -}}
+["Fonts"]
+    type = "archive"
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Meslo.tar.xz"
+    exact = false
+    include = [
+        "MesloLGSDZNerdFont-*.ttf",
+        "MesloLGSDZNerdFontMono-*.ttf",
+    ]
+{{- end }}

@@ -1,0 +1,25 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/sh
+# macOS 字体配置变更后重建用户字体缓存并重启 fontd，避免新创建的 ~/Library/Fonts 未被监听。
+# private_Library/.chezmoiexternal.toml.tmpl hash: {{ include "private_Library/.chezmoiexternal.toml.tmpl" | sha256sum }}
+
+set -eu
+
+if [ -d "$HOME/Library/Fonts" ]; then
+  if command -v atsutil >/dev/null 2>&1; then
+    atsutil databases -removeUser >/dev/null 2>&1 || true
+  fi
+  killall fontd >/dev/null 2>&1 || true
+fi
+{{ else if eq .chezmoi.os "linux" -}}
+#!/bin/sh
+# Linux 字体配置变更后刷新字体缓存（无 fc-cache 的无界面环境静默跳过）。
+# .chezmoiexternal.toml.tmpl hash: {{ include ".chezmoiexternal.toml.tmpl" | sha256sum }}
+
+set -eu
+
+font_dir="$HOME/.local/share/fonts/MesloNerdFont"
+if [ -d "$font_dir" ] && command -v fc-cache >/dev/null 2>&1; then
+  fc-cache -f "$font_dir"
+fi
+{{ end -}}

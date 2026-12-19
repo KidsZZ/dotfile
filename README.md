@@ -58,7 +58,12 @@ Zsh 采用自行维护的三层模块化框架（兼容 macOS 与 Linux）：
 
 `dot_p10k.zsh` 存放 p10k 配置文件，并手动关闭右侧显示。
 
-> Powerlevel10k、zsh-autosuggestions 和 zsh-syntax-highlighting 由 `.chezmoiexternal.toml` 固定版本并安装。
+## 外部依赖与字体
+
+Powerlevel10k、`zsh-autosuggestions`、`zsh-syntax-highlighting` 以及 Meslo Nerd Font（`MesloLGSDZ Nerd Font` 与 `MesloLGSDZ Nerd Font Mono`）均由 chezmoi external 固定版本自动拉取：
+
+- macOS 字体由 `private_Library/.chezmoiexternal.toml.tmpl` 以 `exact = false` 平铺安装至 `~/Library/Fonts/`（macOS CoreText 不递归扫描子目录；同时保留 `~/Library` 的 `0700` 权限，非 macOS 通过 `.chezmoiignore` 忽略），变更后由 `.chezmoiscripts/run_onchange_after_refresh-fonts.sh.tmpl` 自动刷新 `fontd`
+- Linux 字体由 `.chezmoiexternal.toml.tmpl` 安装至 `~/.local/share/fonts/MesloNerdFont`，变更后由同一脚本自动执行 `fc-cache`
 
 ## hammerspoon
 

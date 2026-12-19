@@ -45,6 +45,15 @@ typeset -ar managed_targets=(
     .config/kitty
     .config/zsh
     .hammerspoon
+    Library/Fonts/MesloLGSDZNerdFont-Regular.ttf
+    Library/Fonts/MesloLGSDZNerdFont-Bold.ttf
+    Library/Fonts/MesloLGSDZNerdFont-Italic.ttf
+    Library/Fonts/MesloLGSDZNerdFont-BoldItalic.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Regular.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Bold.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Italic.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-BoldItalic.ttf
+    .local/share/fonts/MesloNerdFont
     .local/share/powerlevel10k
     .local/share/zsh/plugins/zsh-autosuggestions
     .local/share/zsh/plugins/zsh-syntax-highlighting
@@ -100,6 +109,16 @@ while IFS= read -r archive_entry; do
         .config/zsh/* | \
         .hammerspoon | \
         .hammerspoon/* | \
+        Library/Fonts/MesloLGSDZNerdFont-Regular.ttf | \
+        Library/Fonts/MesloLGSDZNerdFont-Bold.ttf | \
+        Library/Fonts/MesloLGSDZNerdFont-Italic.ttf | \
+        Library/Fonts/MesloLGSDZNerdFont-BoldItalic.ttf | \
+        Library/Fonts/MesloLGSDZNerdFontMono-Regular.ttf | \
+        Library/Fonts/MesloLGSDZNerdFontMono-Bold.ttf | \
+        Library/Fonts/MesloLGSDZNerdFontMono-Italic.ttf | \
+        Library/Fonts/MesloLGSDZNerdFontMono-BoldItalic.ttf | \
+        .local/share/fonts/MesloNerdFont | \
+        .local/share/fonts/MesloNerdFont/* | \
         .local/share/powerlevel10k | \
         .local/share/powerlevel10k/* | \
         .local/share/zsh/plugins/zsh-autosuggestions | \

@@ -15,3 +15,14 @@
     url = "https://github.com/zsh-users/zsh-syntax-highlighting/archive/0.8.0.tar.gz"
     exact = true
     stripComponents = 1
+{{- if eq .chezmoi.os "linux" }}
+
+[".local/share/fonts/MesloNerdFont"]
+    type = "archive"
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Meslo.tar.xz"
+    exact = true
+    include = [
+        "MesloLGSDZNerdFont-*.ttf",
+        "MesloLGSDZNerdFontMono-*.ttf",
+    ]
+{{- end }}

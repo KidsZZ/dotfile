@@ -23,6 +23,8 @@ Agents.md
 {{- if ne .chezmoi.os "darwin" }}
 .hammerspoon
 .hammerspoon/**
+Library
+Library/**
 {{- end }}
 
 # ==============================================================================

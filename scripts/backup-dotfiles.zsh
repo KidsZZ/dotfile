@@ -22,7 +22,7 @@ typeset -r backup_name="dotfiles-${timestamp}.tar.gz"
 typeset -r backup_file="$backup_dir/$backup_name"
 typeset -r checksum_file="${backup_file}.sha256"
 
-# 这些路径覆盖仓库直接管理的配置，以及 exact=true 的 external 目录。
+# 这些路径覆盖仓库直接管理的配置，以及 external 托管的目录与字体文件。
 typeset -ar managed_targets=(
     .tmux.conf
     .zshenv
@@ -32,6 +32,15 @@ typeset -ar managed_targets=(
     .config/kitty
     .config/zsh
     .hammerspoon
+    Library/Fonts/MesloLGSDZNerdFont-Regular.ttf
+    Library/Fonts/MesloLGSDZNerdFont-Bold.ttf
+    Library/Fonts/MesloLGSDZNerdFont-Italic.ttf
+    Library/Fonts/MesloLGSDZNerdFont-BoldItalic.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Regular.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Bold.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-Italic.ttf
+    Library/Fonts/MesloLGSDZNerdFontMono-BoldItalic.ttf
+    .local/share/fonts/MesloNerdFont
     .local/share/powerlevel10k
     .local/share/zsh/plugins/zsh-autosuggestions
     .local/share/zsh/plugins/zsh-syntax-highlighting
