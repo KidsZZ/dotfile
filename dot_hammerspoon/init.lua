@@ -48,6 +48,21 @@ local config = {
     -- 调试开关：设为 true 时在 Hammerspoon Console 打印详细按键与切换日志
     debug = false,
   },
+
+  -- 应用快速启动/多开模块
+  appLauncher = {
+    enabled = true,
+    bindings = {
+      -- Option+R 每次新开一个 kitty 窗口（替代 Windows 的 Meta+R 开终端）
+      {
+        mods = { "alt" },
+        key = "r",
+        bundleID = "net.kovidgoyal.kitty",
+        mode = "new_window",
+        newWindowMenu = { "Shell", "New OS Window" },
+      },
+    },
+  },
 }
 
 -- 加载本机私有覆盖（可选，位于 ~/.hammerspoon/local.lua）
@@ -70,4 +85,8 @@ end
 
 if config.inputSource and config.inputSource.enabled then
   _G.HS.inputSource = require("modules.input_source").start(config.inputSource)
+end
+
+if config.appLauncher and config.appLauncher.enabled then
+  _G.HS.appLauncher = require("modules.app_launcher").start(config.appLauncher)
 end

@@ -66,5 +66,7 @@ Zsh 采用自行维护的模块化框架，参考 Oh My Zsh实现。
 - `dot_hammerspoon/modules/input_source.lua`：
   - `Ctrl+Space` 防抖瞬切中英文（兼容通用控制与双 HID 外设；需关闭系统设置中自带的 `^Space`）
   - 按前台应用自动切换默认输入法（终端/VS Code 切英文，聊天软件切中文）
+- `dot_hammerspoon/modules/app_launcher.lua`：
+  - `Option+R` 快速新开 kitty 窗口（可在 `init.lua` 中扩展其他应用快捷键及模式）
 - `dot_hammerspoon/modules/reload.lua`：监听 `.lua` 文件变更自动重载（执行 `chezmoi apply` 后立即生效）
 - `~/.hammerspoon/local.lua`（可选，已加入 `.gitignore`）：用于本机差异覆盖
