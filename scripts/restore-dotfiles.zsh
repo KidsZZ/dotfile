@@ -42,6 +42,7 @@ typeset -ar managed_targets=(
     .p10k.zsh
     .config/kitty
     .config/zsh
+    .hammerspoon
     .local/share/powerlevel10k
     .local/share/zsh/plugins/zsh-autosuggestions
     .local/share/zsh/plugins/zsh-syntax-highlighting
@@ -93,6 +94,8 @@ while IFS= read -r archive_entry; do
         .config/kitty/* | \
         .config/zsh | \
         .config/zsh/* | \
+        .hammerspoon | \
+        .hammerspoon/* | \
         .local/share/powerlevel10k | \
         .local/share/powerlevel10k/* | \
         .local/share/zsh/plugins/zsh-autosuggestions | \

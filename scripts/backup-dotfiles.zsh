@@ -29,6 +29,7 @@ typeset -ar managed_targets=(
     .p10k.zsh
     .config/kitty
     .config/zsh
+    .hammerspoon
     .local/share/powerlevel10k
     .local/share/zsh/plugins/zsh-autosuggestions
     .local/share/zsh/plugins/zsh-syntax-highlighting
