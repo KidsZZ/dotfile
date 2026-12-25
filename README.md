@@ -69,9 +69,8 @@ Powerlevel10k、`zsh-autosuggestions`、`zsh-syntax-highlighting` 以及 Meslo N
 
 仅在 macOS 生效（非 macOS 平台通过 `.chezmoiignore` 自动忽略），采用与 Zsh 一致的模块化结构：
 
-- `dot_hammerspoon/init.lua`：顶层配置入口，集中声明输入源、快捷键开关及应用默认输入法映射
+- `dot_hammerspoon/init.lua`：顶层配置入口，集中声明输入源、应用默认输入法映射及应用快捷键配置
 - `dot_hammerspoon/modules/input_source.lua`：
-  - `Ctrl+Space` 防抖瞬切中英文（兼容通用控制与双 HID 外设；需关闭系统设置中自带的 `^Space`）
   - 按前台应用自动切换默认输入法（终端/VS Code 切英文，聊天软件切中文）
 - `dot_hammerspoon/modules/app_launcher.lua`：
   - `Option+R` 快速新开 kitty 窗口（可在 `init.lua` 中扩展其他应用快捷键及模式）

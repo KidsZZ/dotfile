@@ -19,17 +19,6 @@ local config = {
     englishSource = "com.apple.keylayout.ABC",
     chineseSource = "com.apple.inputmethod.SCIM.ITABC",
 
-    -- Ctrl+Space 防抖瞬切中/英（免疫双 HID 键盘与通用控制导致的修饰键双发）
-    -- 注意：需在「系统设置 → 键盘 → 键盘快捷键 → 输入法」中关闭自带的 ^Space
-    enableCtrlSpace = true,
-
-    -- 防抖时间（秒）：过滤 1~50ms 级别的重复触发，同时不影响正常连续切换
-    debounceSec = 0.18,
-
-    -- 切换时是否在屏幕中央弹出提示框（"ABC" / "拼"），默认关闭以免打扰
-    showIndicator = false,
-    indicatorDuration = 0.45,
-
     -- 按应用自动切换默认输入法（未列出的应用保持当前状态，不打断输入）
     autoSwitchByApp = true,
     appInputSources = {
@@ -45,7 +34,7 @@ local config = {
       ["com.electron.lark"] = "chinese",
     },
 
-    -- 调试开关：设为 true 时在 Hammerspoon Console 打印详细按键与切换日志
+    -- 调试开关：设为 true 时在 Hammerspoon Console 打印详细切换日志
     debug = false,
   },
 
